@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Extremely Serious Human Verification</title>
+
+<style>
+body {
+    font-family: Comic Sans MS, cursive;
+    background: linear-gradient(45deg,#ff9a9e,#fad0c4);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+#box {
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    width:360px;
+    text-align:center;
+    box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+button {
+    padding:10px 20px;
+    border:none;
+    background:#ff4d4d;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+button:hover { background:red; }
+
+#checkboxZone {
+    position:relative;
+    height:60px;
+    border:2px dashed #aaa;
+    margin:15px 0;
+}
+
+#check {
+    position:absolute;
+    left:140px;
+    top:20px;
+    transition:.25s;
+}
+
+#progress {
+    height:20px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:15px;
+    display:none;
+}
+
+#bar {
+    height:100%;
+    width:0%;
+    background:limegreen;
+}
+
+#msg { margin-top:15px; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<div id="box">
+<h2>🤖 Human Verification</h2>
+<p id="instruction">Complete all steps. We distrust you deeply.</p>
+
+<div id="checkboxZone">
+<input type="checkbox" id="check">
+</div>
+
+<button onclick="start()">Begin Verification</button>
+
+<div id="progress"><div id="bar"></div></div>
+<div id="msg"></div>
+</div>
+
+<script>
+
+let step = 0;
+let insults = [
+"Suspicious flesh behavior detected.",
+"Are you powered by potatoes?",
+"Even robots are embarrassed for you.",
+"This is why aliens won't visit us.",
+"Confidence dropping rapidly..."
+];
+
+const check = document.getElementById("check");
+
+/* Moving checkbox */
+check.addEventListener("mouseover",()=>{
+    moveCheckbox();
+    if(Math.random() < .3) check.checked = false;
+});
+
+function moveCheckbox(){
+    check.style.left = Math.random()*250 + "px";
+    check.style.top = Math.random()*30 + "px";
+}
+
+function message(t){
+    document.getElementById("msg").innerText = t;
+}
+
+function fakeProgress(cb){
+    let bar = document.getElementById("bar");
+    let prog = document.getElementById("progress");
+    prog.style.display="block";
+    let p=0;
+
+    let i=setInterval(()=>{
+        p += Math.random()*20;
+
+        if(Math.random()<0.2 && p>60) p -= 25; // backwards trolling
+
+        if(p>=100){
+            p=100;
+            clearInterval(i);
+            setTimeout(cb,500);
+        }
+
+        if(p<0) p=0;
+
+        bar.style.width=p+"%";
+    },200);
+}
+
+function start(){
+    if(!check.checked){
+        message("You didn't even check it...");
+        return;
+    }
+    nextStep();
+}
+
+function nextStep(){
+    step++;
+    fakeProgress(()=>{
+        if(step===1) mathChallenge();
+        else if(step===2) reverseChallenge();
+        else if(step===3) spamClickChallenge();
+        else if(step===4) holdChallenge();
+        else if(step===5) finalTrap();
+        else finish();
+    });
+}
+
+/* -------- Step 1 Math with timer -------- */
+
+function mathChallenge(){
+    let a=Math.floor(Math.random()*20);
+    let b=Math.floor(Math.random()*20);
+
+    let time=5;
+    let ans=prompt(`Solve quickly (${time}s): ${a}+${b}`);
+
+    if(parseInt(ans)===a+b){
+        message("Lucky guess.");
+        nextStep();
+    } else {
+        alert(insults[Math.floor(Math.random()*insults.length)]);
+        mathChallenge();
+    }
+}
+
+/* -------- Step 2 Reverse typing strict -------- */
+
+function reverseChallenge(){
+    let word="captcha";
+    let correct=word.split("").reverse().join("");
+
+    let ans=prompt("Type backwards EXACTLY: "+word);
+
+    if(ans===correct){
+        message("Barely acceptable.");
+        nextStep();
+    } else {
+        alert("Incorrect. Starting over because we enjoy pain.");
+        reverseChallenge();
+    }
+}
+
+/* -------- Step 3 Spam Click UI -------- */
+
+function spamClickChallenge(){
+
+    let clicks=0;
+    let need=25;
+
+    let btn=document.createElement("button");
+    btn.innerText="Click me repeatedly";
+
+    message("Click button "+need+" times.");
+
+    btn.onclick=()=>{
+        clicks++;
+        message("Clicks: "+clicks+"/"+need);
+
+        if(clicks>=need){
+            btn.remove();
+            nextStep();
+        }
+    };
+
+    document.getElementById("box").appendChild(btn);
+}
+
+/* -------- Step 4 Hold button torture -------- */
+
+function holdChallenge(){
+
+    let btn=document.createElement("button");
+    btn.innerText="Hold mouse for 3 seconds without releasing";
+
+    let timer;
+    let done=false;
+
+    btn.onmousedown=()=>{
+        message("Holding...");
+        timer=setTimeout(()=>{
+            done=true;
+            btn.remove();
+            nextStep();
+        },3000);
+    };
+
+    btn.onmouseup=()=>{
+        if(!done){
+            clearTimeout(timer);
+            message("You released early. Trust shattered.");
+        }
+    };
+
+    document.getElementById("box").appendChild(btn);
+}
+
+/* -------- Step 5 Final Trick -------- */
+
+function finalTrap(){
+    let ans=confirm("Final check: Are you a robot?");
+
+    if(ans===true){
+        alert("Robots usually say yes. Suspicious.");
+        finalTrap();
+    } else {
+        nextStep();
+    }
+}
+
+function finish(){
+    message("✅ Fine. You're probably human.");
+}
+
+</script>
+</body>
+</html>
